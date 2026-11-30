@@ -236,6 +236,19 @@
     "url": "",
     "text": ""
    }
+  },
+  "24": {
+   "fotky": [],
+   "text": "",
+   "videoUrl": "",
+   "voucher": {
+    "nazev": "Podívej se večer pod stromeček",
+    "popis": "Možná tam něco pro tebe bude ježíšek nechal"
+   },
+   "odkaz": {
+    "url": "",
+    "text": ""
+   }
   }
  }
 }
