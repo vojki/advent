@@ -186,8 +186,10 @@ $('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
 $('sheet').addEventListener('close',render);
 
 if(preview)$('pv').hidden=false;
-fetch('data.json?t='+Date.now()).then(r=>r.json()).then(j=>{data=Object.assign(data,j);data.dny=data.dny||{};render()}).catch(render);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('sheet').open)render()});
+function loadData(){return fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{data=Object.assign(data,j);data.dny=data.dny||{};render()}).catch(render)}
+loadData();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('sheet').open)loadData()});
+window.addEventListener('pageshow',e=>{if(e.persisted)loadData()});
 </script>
 </body>
 </html>
