@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c9a57a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Advent">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Adventní kalendář</title>
+<link rel="stylesheet" href="common.css">
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 16px 48px}
+.preview{background:var(--ink);color:var(--cream);font-size:14px;padding:10px 16px;display:flex;justify-content:space-between;gap:12px}
+.preview a{color:var(--cream)}
+header{padding:8px 4px 24px}
+.kicker{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(44px,13vw,64px);line-height:1;margin:6px 0 10px;letter-spacing:-.01em}
+.sub{font-size:17px;color:var(--ink-soft);margin:0;max-width:30ch}
+
+.grid{--cell:calc((min(100vw - 32px,528px) - 20px)/3);display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:var(--cell);grid-auto-flow:dense;gap:10px}
+.box{position:relative;border:0;padding:0;border-radius:5px;overflow:hidden;--rib:var(--gold);--num:#fff;
+  box-shadow:0 1px 0 rgba(42,28,18,.25),0 10px 16px -12px rgba(42,28,18,.7);transition:transform .18s ease-out}
+.box:active{transform:scale(.97)}
+.box.w2{grid-column:span 2}.box.h2{grid-row:span 2}
+.box::before,.box::after{content:"";position:absolute;background:var(--rib);transition:transform .35s cubic-bezier(.5,0,.75,0)}
+.box::before{top:0;bottom:0;left:var(--rx,62%);width:13px;margin-left:-6.5px}
+.box::after{left:0;right:0;top:var(--ry,40%);height:13px;margin-top:-6.5px}
+.bow{position:absolute;left:var(--rx,62%);top:var(--ry,40%);width:46px;height:30px;margin:-17px 0 0 -23px;color:var(--rib);z-index:1;transition:transform .3s ease-in,opacity .3s;filter:drop-shadow(0 1px 1.5px rgba(42,28,18,.45))}
+.num{position:absolute;left:10px;bottom:6px;font-weight:800;font-size:clamp(28px,9vw,40px);line-height:1;color:var(--num);letter-spacing:-.03em;z-index:2}
+.box.w2.h2 .num{font-family:var(--display);font-weight:400;font-size:clamp(64px,22vw,104px);left:14px;bottom:8px}
+.tag{position:absolute;right:8px;top:8px;z-index:3;background:var(--cream);color:var(--red);font-size:12px;font-weight:600;padding:3px 8px 3px 14px;border-radius:2px;transform:rotate(4deg);clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%)}
+
+/* papíry */
+.p-stripe{background:repeating-linear-gradient(-45deg,var(--red) 0 11px,var(--red-lt) 11px 22px);--rib:var(--cream)}
+.p-dots{background:radial-gradient(circle,#e9dcc4 1.6px,transparent 2.2px) 0 0/16px 16px,var(--green);--rib:var(--gold)}
+.p-pin{background:repeating-linear-gradient(90deg,transparent 0 9px,rgba(163,33,42,.28) 9px 11px),var(--cream);--rib:var(--red);--num:var(--red)}
+.p-plaid{background:repeating-linear-gradient(0deg,rgba(33,71,58,.55) 0 6px,transparent 6px 22px),repeating-linear-gradient(90deg,rgba(33,71,58,.55) 0 6px,transparent 6px 22px),var(--red);--rib:var(--cream)}
+.p-kraft{background:var(--noise),var(--kraft-dk);--rib:repeating-linear-gradient(45deg,var(--cream) 0 3px,var(--red) 3px 6px);--num:var(--cream)}
+.p-solid{background:var(--noise),#7e1820;--rib:var(--gold)}
+.p-green{background:repeating-linear-gradient(45deg,var(--green) 0 14px,var(--green-lt) 14px 16px);--rib:var(--cream)}
+.p-gold{background:var(--noise),var(--gold);--rib:var(--cream);--num:var(--ink)}
+
+.box.opened{background:var(--noise),#e6d6bc;--num:var(--kraft-dk)}
+.box.opened::before,.box.opened::after,.box.opened .bow{display:none}
+.box.opened .done{position:absolute;right:10px;top:9px;font-size:12px;color:var(--kraft-dk)}
+.box.unwrap .bow{transform:translateY(-40px) rotate(-25deg);opacity:0}
+.box.unwrap::before{transform:scaleY(0)}
+.box.unwrap::after{transform:scaleX(0)}
+.box.shake{animation:shake .35s}
+@keyframes shake{25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--cream);padding:12px 16px;border-radius:8px;font-size:15px;max-width:calc(100% - 32px);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+dialog{border:0;padding:0;margin:auto auto 0;width:100%;max-width:560px;max-height:90vh;border-radius:14px 14px 0 0;background:var(--cream);color:var(--ink)}
+dialog[open]{animation:up .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+dialog::backdrop{background:rgba(42,28,18,.55)}
+.sh-head{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 20px 6px;position:sticky;top:0;background:var(--cream);z-index:1}
+.sh-head p{margin:0;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.sh-head h2{font-family:var(--display);font-weight:400;font-size:30px;margin:4px 0 0;line-height:1.1}
+.x{border:0;background:rgba(42,28,18,.08);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+.sh-body{padding:10px 20px calc(32px + env(safe-area-inset-bottom));display:grid;gap:22px}
+.letter{font-family:var(--letter);font-size:20px;line-height:1.55;white-space:pre-wrap;margin:0}
+.photo{background:#fff;padding:8px 8px 8px;box-shadow:0 8px 18px -12px rgba(42,28,18,.6)}
+.photo:nth-child(odd){transform:rotate(-.8deg)}.photo:nth-child(even){transform:rotate(.7deg)}
+.photo img{display:block;width:100%;height:auto}
+audio,video,iframe{width:100%;display:block;border-radius:6px}
+video,iframe{background:#000}
+iframe{aspect-ratio:16/9;border:0}
+.label{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 8px}
+.voucher{position:relative;background:var(--red);color:var(--cream);padding:22px 24px;border-radius:6px;
+  -webkit-mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 10px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 10px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.voucher .label{color:#f0c9c9}
+.voucher h3{font-family:var(--display);font-weight:400;font-size:28px;margin:0 0 8px;line-height:1.15}
+.voucher p:not(.label){margin:0;font-size:16px;line-height:1.45;border-top:1px dashed rgba(244,236,223,.5);padding-top:10px}
+.linkbtn{display:inline-block;background:var(--ink);color:var(--cream);text-decoration:none;padding:13px 18px;border-radius:8px;font-weight:600}
+.empty{font-family:var(--letter);font-style:italic;font-size:19px;color:var(--ink-soft);margin:0}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="pv" class="preview" hidden><span>Náhled: všechno je odemčené a nic se neukládá.</span><a href="admin.html">Zpět do správy</a></div>
+<div class="wrap">
+  <header>
+    <p class="kicker" id="kicker">Adventní kalendář</p>
+    <h1 id="title">&nbsp;</h1>
+    <p class="sub" id="sub"></p>
+  </header>
+  <main class="grid" id="grid"></main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="sheet">
+  <div class="sh-head"><div><p id="sh-k"></p><h2 id="sh-t"></h2></div>
+    <button class="x" id="close" aria-label="Zavřít"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
+  <div class="sh-body" id="sh-b"></div>
+</dialog>
+<script>
+// pořadí a velikosti políček: [den, třída velikosti, papír, pozice mašle x/y]
+const LAYOUT=[
+ [1,'w2','p-stripe',38,46],[7,'','p-pin'],[15,'','p-solid'],
+ [24,'w2 h2','p-gold',44,34],[22,'','p-dots'],[10,'','p-plaid'],
+ [13,'h2','p-green',50,30],[4,'','p-kraft'],[18,'','p-pin'],[2,'','p-stripe'],
+ [11,'w2','p-dots',30,45],[5,'','p-solid'],[16,'','p-plaid'],[23,'','p-pin'],
+ [8,'h2','p-stripe',40,62],[3,'w2','p-kraft',70,40],
+ [19,'','p-green'],[6,'w2','p-dots',65,40],[21,'w2','p-solid',25,50],[9,'','p-pin'],
+ [17,'','p-stripe'],[14,'w2','p-kraft',60,45],[12,'','p-pin'],[20,'w2','p-green',30,45]
+];
+const BOW='<svg class="bow" viewBox="0 0 46 30" aria-hidden="true"><path fill="currentColor" d="M23 15C17 4 4 1 3 9c-1 7 10 8 20 6zm0 0c6-11 19-14 20-6 1 7-10 8-20 6z"/><path fill="currentColor" d="M21 15l-6 14 4-1 2 2 2-13zm4 0l6 14-4-1-2 2-2-13z" opacity=".85"/><circle cx="23" cy="15" r="4" fill="currentColor"/><path d="M23 15C17 4 4 1 3 9" fill="none" stroke="rgba(0,0,0,.18)"/></svg>';
+const $=id=>document.getElementById(id);
+const preview=new URLSearchParams(location.search).has('nahled')&&localStorage.getItem('advent-admin')==='1';
+let data={pro:'',rok:new Date().getFullYear(),dny:{}};
+let opened=JSON.parse(localStorage.getItem('advent-opened')||'[]');
+
+function today(){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'Europe/Prague',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date()).map(x=>[x.type,+x.value]));
+  return p;
+}
+function isOpen(n){
+  if(preview)return true;
+  const t=today();
+  if(t.year>data.rok)return true;
+  return t.year===data.rok&&t.month===12&&t.day>=n;
+}
+function dateText(n){return new Date(data.rok,11,n).toLocaleDateString('cs-CZ',{weekday:'long',day:'numeric',month:'long'})}
+function plural(n,a,b,c){return n===1?a:(n>=2&&n<=4?b:c)}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function render(){
+  $('title').textContent=data.pro||'Pro tebe';
+  $('kicker').textContent='Adventní kalendář '+data.rok;
+  const t=today(),avail=LAYOUT.filter(([n])=>isOpen(n)&&!opened.includes(n)).length;
+  const todayN=(t.year===data.rok&&t.month===12&&t.day<=24)?t.day:0;
+  if(!preview&&!LAYOUT.some(([n])=>isOpen(n)))$('sub').textContent='První balíček si můžeš rozbalit 1. prosince.';
+  else if(avail===0)$('sub').textContent=todayN&&todayN<24?'Pro dnešek máš rozbaleno. Zítra ráno tu bude další.':'Všechno máš rozbalené.';
+  else $('sub').textContent=`Čeká na tebe ${avail} ${plural(avail,'balíček','balíčky','balíčků')}.`;
+  $('grid').innerHTML=LAYOUT.map(([n,sz,pap,rx,ry])=>{
+    const o=opened.includes(n)&&!preview;
+    const style=rx?` style="--rx:${rx}%;--ry:${ry}%"`:'';
+    return `<button class="box ${sz} ${pap}${o?' opened':''}" data-n="${n}"${style} aria-label="Balíček ${n}${o?', rozbalený':''}">${o?'<span class="done">rozbaleno</span>':BOW}${n===todayN&&!o?'<span class="tag">dnes</span>':''}<span class="num">${n}</span></button>`;
+  }).join('');
+}
+
+let tt;function toast(m){const e=$('toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+
+$('grid').addEventListener('click',e=>{
+  const b=e.target.closest('.box');if(!b)return;
+  const n=+b.dataset.n;
+  if(!isOpen(n)){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');toast(`Ještě ne. Tenhle počká na ${dateText(n)}.`);return}
+  if(b.classList.contains('opened')||matchMedia('(prefers-reduced-motion:reduce)').matches)return show(n);
+  b.classList.add('unwrap');setTimeout(()=>show(n),420);
+});
+
+function youtube(u){const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);return m&&m[1]}
+function show(n){
+  const d=data.dny[n]||{};let h='';
+  if(d.text)h+=`<p class="letter">${esc(d.text)}</p>`;
+  (d.fotky||[]).forEach(f=>h+=`<figure class="photo" style="margin:0"><img src="${esc(f)}" alt="" loading="lazy"></figure>`);
+  if(d.audio)h+=`<div><p class="label">Vzkaz ode mě</p><audio controls preload="metadata" src="${esc(d.audio)}"></audio></div>`;
+  if(d.video)h+=`<video controls playsinline preload="metadata" src="${esc(d.video)}"></video>`;
+  if(d.videoUrl){const y=youtube(d.videoUrl);h+=y?`<iframe src="https://www.youtube-nocookie.com/embed/${y}" allowfullscreen allow="autoplay; encrypted-media"></iframe>`:`<a class="linkbtn" href="${esc(d.videoUrl)}" target="_blank" rel="noopener">Pustit video</a>`}
+  if(d.voucher&&d.voucher.nazev)h+=`<div class="voucher"><p class="label">Poukaz</p><h3>${esc(d.voucher.nazev)}</h3>${d.voucher.popis?`<p>${esc(d.voucher.popis)}</p>`:''}</div>`;
+  if(d.odkaz&&d.odkaz.url)h+=`<div><a class="linkbtn" href="${esc(d.odkaz.url)}" target="_blank" rel="noopener">${esc(d.odkaz.text||'Otevřít odkaz')}</a></div>`;
+  if(!h)h='<p class="empty">Tenhle balíček se ještě balí. Zkus to za chvilku znovu.</p>';
+  else if(!preview&&!opened.includes(n)){opened.push(n);localStorage.setItem('advent-opened',JSON.stringify(opened))}
+  $('sh-k').textContent='Balíček '+n;$('sh-t').textContent=dateText(n);$('sh-b').innerHTML=h;
+  $('sheet').showModal();$('sheet').scrollTop=0;
+}
+function closeSheet(){$('sheet').querySelectorAll('audio,video').forEach(m=>m.pause());$('sheet').close()}
+$('close').onclick=closeSheet;
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheet()});
+$('sheet').addEventListener('close',render);
+
+if(preview)$('pv').hidden=false;
+fetch('data.json?t='+Date.now()).then(r=>r.json()).then(j=>{data=Object.assign(data,j);data.dny=data.dny||{};render()}).catch(render);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('sheet').open)render()});
+</script>
+</body>
+</html>

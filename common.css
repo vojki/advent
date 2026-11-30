@@ -1,0 +1,24 @@
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Gloock&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap');
+
+:root{
+  --kraft:#c9a57a;
+  --kraft-dk:#a87f55;
+  --ink:#2a1c12;
+  --ink-soft:#5d4634;
+  --red:#a3212a;
+  --red-lt:#bf343c;
+  --green:#21473a;
+  --green-lt:#2e5c4b;
+  --cream:#f4ecdf;
+  --gold:#c99d45;
+  --ui:'Bricolage Grotesque',system-ui,sans-serif;
+  --display:'Gloock',Georgia,serif;
+  --letter:'Newsreader',Georgia,serif;
+  --noise:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.1 0 0 0 0 0.05 0 0 0 .22 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--ui);color:var(--ink);background:var(--kraft) var(--noise);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
