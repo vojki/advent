@@ -171,6 +171,19 @@
     "url": "",
     "text": ""
    }
+  },
+  "14": {
+   "fotky": [],
+   "text": "",
+   "videoUrl": "",
+   "voucher": {
+    "nazev": "Poukaz",
+    "popis": "Dneska večer ti něco přinesu"
+   },
+   "odkaz": {
+    "url": "",
+    "text": ""
+   }
   }
  }
 }
