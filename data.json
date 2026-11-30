@@ -18,14 +18,12 @@
    }
   },
   "2": {
-   "fotky": [
-    "media/2-mx35mzmk-f0.jpg"
-   ],
-   "text": "Poukaz: Snídaně do postele s kakajkem a Vaneska bude dopoledne se mnou do kuchyně, abys měla klid. Platí kterýkoli víkend v prosinci.",
+   "fotky": [],
+   "text": "",
    "videoUrl": "",
    "voucher": {
-    "nazev": "",
-    "popis": ""
+    "nazev": "Snídaně do postele s kakajkem",
+    "popis": "Platí kterýkoli víkend v prosinci."
    },
    "odkaz": {
     "url": "",
