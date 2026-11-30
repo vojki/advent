@@ -99,6 +99,21 @@
     "url": "https://www.youtube.com/watch?v=EN85XIpMiIM&list=RDEN85XIpMiIM&start_radio=1",
     "text": "Písnička"
    }
+  },
+  "10": {
+   "fotky": [
+    "media/10-mx3616bq-f0.jpg"
+   ],
+   "text": "Poukaz na speciální čas jen pro nás.",
+   "videoUrl": "",
+   "voucher": {
+    "nazev": "",
+    "popis": ""
+   },
+   "odkaz": {
+    "url": "",
+    "text": ""
+   }
   }
  }
 }
