@@ -126,14 +126,12 @@
    }
   },
   "10": {
-   "fotky": [
-    "media/10-mx3616bq-f0.jpg"
-   ],
+   "fotky": [],
    "text": "Poukaz na speciální čas jen pro nás.",
    "videoUrl": "",
    "voucher": {
-    "nazev": "",
-    "popis": ""
+    "nazev": "Randíčko ve dvou",
+    "popis": "Kino nebo večeře, vybíráš ty. Hlídání zařídím já."
    },
    "odkaz": {
     "url": "",
